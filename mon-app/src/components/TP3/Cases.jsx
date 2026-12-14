@@ -1,10 +1,11 @@
-function Case({ mark, index, disabled, onPlay }) {
+function Case({ mark, index, disabled, onPlay, playerNames, isWinningMove }) {
   const colorClass = mark === 'vert' ? 'is-green' : mark === 'rouge' ? 'is-red' : '';
-  const playerName = mark === 'vert' ? 'Joueur Vert' : mark === 'rouge' ? 'Joueur Rouge' : null;
+  const playerName = mark ? playerNames[mark] : null;
+  const winningClass = isWinningMove ? 'is-winning-move' : '';
 
   return (
     <button
-      className={`morpion-cell ${colorClass}`}
+      className={`morpion-cell ${colorClass} ${winningClass}`}
       type="button"
       role="gridcell"
       aria-label={`Case ${index + 1}${playerName ? ` : ${playerName}` : ', vide'}`}
@@ -23,7 +24,7 @@ function Case({ mark, index, disabled, onPlay }) {
   );
 }
 
-export default function Cases({ board, disabled, onPlay }) {
+export default function Cases({ board, disabled, onPlay, playerNames, winningMoves }) {
   return (
     <div className="morpion-board" role="grid" aria-label="Plateau de morpion">
       {board.map((mark, index) => (
@@ -33,6 +34,8 @@ export default function Cases({ board, disabled, onPlay }) {
           index={index}
           disabled={disabled}
           onPlay={onPlay}
+          playerNames={playerNames}
+          isWinningMove={winningMoves.includes(index)}
         />
       ))}
     </div>

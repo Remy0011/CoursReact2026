@@ -1,9 +1,9 @@
-export default function StatutMorpion({ winner, isDraw, nextMark, onReset }) {
+export default function StatutMorpion({ winner, isDraw, nextMark, playerNames, onReset }) {
   const message = winner
-    ? `Le Joueur ${winner === 'vert' ? 'Vert' : 'Rouge'} a gagné !`
+    ? `${playerNames[winner]} a gagné !`
     : isDraw
       ? 'Match nul !'
-      : `Au tour du Joueur ${nextMark === 'vert' ? 'Vert' : 'Rouge'}`;
+      : `Au tour de ${playerNames[nextMark]}`;
 
   return (
     <div className="morpion-heading">
