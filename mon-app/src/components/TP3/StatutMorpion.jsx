@@ -1,6 +1,6 @@
 export default function StatutMorpion({ winner, isDraw, nextMark, playerNames, onReset }) {
   const message = winner
-    ? `${playerNames[winner]} a gagné !`
+    ? `${winner} a gagné !`
     : isDraw
       ? 'Match nul !'
       : `Au tour de ${playerNames[nextMark]}`;

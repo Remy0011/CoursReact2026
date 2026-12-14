@@ -1,6 +1,10 @@
 function Case({ mark, index, disabled, onPlay, playerNames, isWinningMove }) {
-  const colorClass = mark === 'vert' ? 'is-green' : mark === 'rouge' ? 'is-red' : '';
-  const playerName = mark ? playerNames[mark] : null;
+  const colorClass = mark === playerNames.first
+    ? 'is-green'
+    : mark === playerNames.second
+      ? 'is-red'
+      : '';
+  const playerName = mark || null;
   const winningClass = isWinningMove ? 'is-winning-move' : '';
 
   return (

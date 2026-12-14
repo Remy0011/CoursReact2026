@@ -1,6 +1,7 @@
 import { NavLink, Route, Routes } from 'react-router-dom';
 import Pokemon from './components/TP2/Pokemon/Pokemon';
 import TicTacToe from './components/TP3/TicTacToe';
+import Scores from './components/TP3/Scores';
 import './App.css';
 
 const pokemonNames = ['pikachu', 'bulbasaur', 'charmander', 'squirtle'];
@@ -11,6 +12,7 @@ export default function App() {
       <nav className="app-navigation" aria-label="Navigation principale">
         <NavLink to="/">Pokémon</NavLink>
         <NavLink to="/morpion">Morpion</NavLink>
+        <NavLink to="/scores">Scores</NavLink>
       </nav>
 
       <Routes>
@@ -42,6 +44,7 @@ export default function App() {
             </section>
           }
         />
+        <Route path="/scores" element={<Scores />} />
         <Route
           path="*"
           element={

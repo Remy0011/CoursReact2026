@@ -1,9 +1,16 @@
 import { useEffect, useState } from 'react';
 import Cases from './Cases';
 import StatutMorpion from './StatutMorpion';
+import {
+  findPlayer,
+  normalizeName,
+  recordGame,
+  registerPlayer,
+  removeLegacyStorage,
+} from './scoreStorage';
 
 const STORAGE_KEY = 'morpion-board';
-const PLAYER_NAMES_KEY = 'morpion-player-names';
+const ACTIVE_GAME_KEY = 'morpion-active-game';
 const EMPTY_BOARD = Array(9).fill(null);
 const winningLines = [
   [0, 1, 2], [3, 4, 5], [6, 7, 8],
@@ -15,27 +22,18 @@ function loadBoard() {
   try {
     const savedBoard = JSON.parse(localStorage.getItem(STORAGE_KEY));
     const normalizedBoard = Array.isArray(savedBoard)
-      ? savedBoard.map((cell) => cell === 'X' ? 'vert' : cell === 'O' ? 'rouge' : cell)
+      ? savedBoard
       : null;
     const isValidBoard = Array.isArray(normalizedBoard)
       && normalizedBoard.length === 9
-      && normalizedBoard.every((cell) => cell === null || cell === 'vert' || cell === 'rouge');
+      && normalizedBoard.every((cell) => (
+        cell === null
+        || (typeof cell === 'string' && cell !== 'vert' && cell !== 'rouge')
+      ));
 
     return isValidBoard ? normalizedBoard : EMPTY_BOARD;
   } catch {
     return EMPTY_BOARD;
-  }
-}
-
-function loadPlayerNames() {
-  try {
-    const savedNames = JSON.parse(localStorage.getItem(PLAYER_NAMES_KEY));
-    return {
-      vert: typeof savedNames?.vert === 'string' ? savedNames.vert : '',
-      rouge: typeof savedNames?.rouge === 'string' ? savedNames.rouge : '',
-    };
-  } catch {
-    return { vert: '', rouge: '' };
   }
 }
 
@@ -66,21 +64,42 @@ function getWinningMoves(board, mark) {
   }, []);
 }
 
+function loadActiveGame() {
+  try {
+    const savedGame = JSON.parse(localStorage.getItem(ACTIVE_GAME_KEY));
+    if (
+      savedGame
+      && typeof savedGame.first === 'string'
+      && typeof savedGame.second === 'string'
+    ) {
+      return savedGame;
+    }
+  } catch {
+    // Ignorer une partie active invalide.
+  }
+  return null;
+}
+
 export default function TicTacToe() {
+  const initialActiveGame = loadActiveGame();
   const [board, setBoard] = useState(loadBoard);
-  const [playerNames, setPlayerNames] = useState(loadPlayerNames);
+  const [playerNames, setPlayerNames] = useState({ first: '', second: '' });
+  const [activeNames, setActiveNames] = useState(initialActiveGame);
+  const [setupError, setSetupError] = useState('');
+  const [gameStarted, setGameStarted] = useState(Boolean(initialActiveGame));
   const winner = getWinner(board);
   const isDraw = !winner && board.every(Boolean);
-  const nextMark = board.filter(Boolean).length % 2 === 0 ? 'vert' : 'rouge';
-  const winningMoves = !winner && !isDraw
-    ? getWinningMoves(board, nextMark)
-    : [];
+  const nextMark = board.filter(Boolean).length % 2 === 0 ? 'first' : 'second';
   const names = {
-    vert: playerNames.vert.trim() || 'Joueur Vert',
-    rouge: playerNames.rouge.trim() || 'Joueur Rouge',
+    first: activeNames?.first || '',
+    second: activeNames?.second || '',
   };
+  const winningMoves = !winner && !isDraw
+    ? getWinningMoves(board, names[nextMark])
+    : [];
 
   useEffect(() => {
+    removeLegacyStorage();
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(board));
     } catch {
@@ -90,51 +109,125 @@ export default function TicTacToe() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(PLAYER_NAMES_KEY, JSON.stringify(playerNames));
+      if (activeNames) {
+        localStorage.setItem(ACTIVE_GAME_KEY, JSON.stringify(activeNames));
+      } else {
+        localStorage.removeItem(ACTIVE_GAME_KEY);
+      }
     } catch {
-      // Le jeu reste utilisable si le navigateur bloque le stockage local.
+      // La partie reste utilisable si le stockage local est indisponible.
     }
-  }, [playerNames]);
+  }, [activeNames]);
 
-  function changePlayerName(mark, name) {
-    setPlayerNames((current) => ({ ...current, [mark]: name }));
+  useEffect(() => {
+    function restoreStoredGame(event) {
+      if (
+        event.key !== STORAGE_KEY
+        && event.key !== ACTIVE_GAME_KEY
+        && event.key !== null
+      ) return;
+
+      const storedGame = loadActiveGame();
+      setBoard(loadBoard());
+      setActiveNames(storedGame);
+      setGameStarted(Boolean(storedGame));
+    }
+
+    window.addEventListener('storage', restoreStoredGame);
+    return () => window.removeEventListener('storage', restoreStoredGame);
+  }, []);
+
+  function changePlayerName(player, name) {
+    setPlayerNames((current) => ({ ...current, [player]: name }));
+    setSetupError('');
+  }
+
+  function startGame(event) {
+    event.preventDefault();
+
+    const firstName = normalizeName(playerNames.first);
+    const secondName = normalizeName(playerNames.second);
+
+    if (!firstName || !secondName) {
+      setSetupError('Entrez les deux noms de joueurs.');
+      return;
+    }
+
+    if (firstName.toLocaleLowerCase() === secondName.toLocaleLowerCase()) {
+      setSetupError('Les deux joueurs doivent avoir des noms différents.');
+      return;
+    }
+
+    const activePlayerNames = {
+      first: registerPlayer(firstName),
+      second: registerPlayer(secondName),
+    };
+    setActiveNames(activePlayerNames);
+    setBoard(EMPTY_BOARD);
+    setGameStarted(true);
+  }
+
+  function getNameStatus(player) {
+    const name = normalizeName(playerNames[player]);
+    if (!name) return '';
+    return findPlayer(name) ? 'Joueur existant' : 'Nouveau joueur';
   }
 
   function play(index) {
     if (board[index] || winner || isDraw) return;
-    setBoard((current) => current.map((mark, cell) => (
-      cell === index ? nextMark : mark
-    )));
+    const nextBoard = board.map((mark, cell) => (
+      cell === index ? names[nextMark] : mark
+    ));
+    setBoard(nextBoard);
+
+    const nextWinner = getWinner(nextBoard);
+    const nextIsDraw = !nextWinner && nextBoard.every(Boolean);
+    if (nextWinner) {
+      recordGame([names.first, names.second], nextWinner, false);
+    } else if (nextIsDraw) {
+      recordGame([names.first, names.second], null, true);
+    }
   }
 
   function reset() {
     setBoard(EMPTY_BOARD);
+    setGameStarted(false);
+    setActiveNames(null);
+    setSetupError('');
   }
 
   return (
     <section className="morpion" aria-label="Jeu de morpion">
-      <div className="morpion-player-names" aria-label="Pseudos des joueurs">
-        <label>
-          <span>Vert</span>
-          <input
-            type="text"
-            value={playerNames.vert}
-            onChange={(event) => changePlayerName('vert', event.target.value)}
-            placeholder="Joueur Vert"
-            maxLength={20}
-          />
-        </label>
-        <label>
-          <span>Rouge</span>
-          <input
-            type="text"
-            value={playerNames.rouge}
-            onChange={(event) => changePlayerName('rouge', event.target.value)}
-            placeholder="Joueur Rouge"
-            maxLength={20}
-          />
-        </label>
-      </div>
+      {!gameStarted && (
+        <form className="morpion-game-setup" onSubmit={startGame}>
+          <label>
+            <span>Nom du premier joueur</span>
+            <input
+              type="text"
+              value={playerNames.first}
+              onChange={(event) => changePlayerName('first', event.target.value)}
+              maxLength={20}
+              placeholder="Pseudo du joueur"
+            />
+            <small>{getNameStatus('first')}</small>
+          </label>
+          <label>
+            <span>Nom du deuxième joueur</span>
+            <input
+              type="text"
+              value={playerNames.second}
+              onChange={(event) => changePlayerName('second', event.target.value)}
+              maxLength={20}
+              placeholder="Pseudo du joueur"
+            />
+            <small>{getNameStatus('second')}</small>
+          </label>
+          {setupError && <p className="morpion-form-error">{setupError}</p>}
+          <button type="submit" className="morpion-reset">Commencer</button>
+        </form>
+      )}
+      {gameStarted && (
+      <>
       <StatutMorpion
         winner={winner}
         isDraw={isDraw}
@@ -149,6 +242,8 @@ export default function TicTacToe() {
         disabled={Boolean(winner) || isDraw}
         onPlay={play}
       />
+      </>
+      )}
     </section>
   );
 }
