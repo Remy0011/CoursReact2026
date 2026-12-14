@@ -1,4 +1,5 @@
-import { NavLink, Route, Routes } from 'react-router-dom';
+import { useEffect } from 'react';
+import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import Pokemon from './components/TP2/Pokemon/Pokemon';
 import TicTacToe from './components/TP3/TicTacToe';
 import Scores from './components/TP3/Scores';
@@ -7,6 +8,32 @@ import './App.css';
 const pokemonNames = ['pikachu', 'bulbasaur', 'charmander', 'squirtle'];
 
 export default function App() {
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.pathname === '/') {
+      window.history.replaceState(
+        { ...window.history.state, morpionGuard: true },
+        '',
+        window.location.href,
+      );
+    }
+
+    function guardFirstPage(event) {
+      if (window.location.hash === '#/' || window.location.hash === '#') {
+        window.history.pushState(
+          { morpionGuard: true },
+          '',
+          window.location.href,
+        );
+        event.preventDefault();
+      }
+    }
+
+    window.addEventListener('popstate', guardFirstPage);
+    return () => window.removeEventListener('popstate', guardFirstPage);
+  }, [location.pathname]);
+
   return (
     <main className="page-shell">
       <nav className="app-navigation" aria-label="Navigation principale">
@@ -15,11 +42,11 @@ export default function App() {
         <NavLink to="/scores">Scores</NavLink>
       </nav>
 
-      <Routes>
+      <Routes location={location}>
         <Route
           path="/"
           element={
-            <>
+            <div>
               <header className="page-heading">
                 <span className="eyebrow">POKOPIA · POKÉDEX</span>
                 <h1>Pokémon</h1>
@@ -29,7 +56,7 @@ export default function App() {
                   <li key={name}><Pokemon name={name} /></li>
                 ))}
               </ul>
-            </>
+            </div>
           }
         />
         <Route

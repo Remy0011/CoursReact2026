@@ -1,4 +1,4 @@
-function Case({ mark, index, disabled, onPlay, playerNames, isWinningMove }) {
+function Case({ mark, index, disabled, onPlay, playerNames, playerCharacters, isWinningMove }) {
   const colorClass = mark === playerNames.first
     ? 'is-green'
     : mark === playerNames.second
@@ -6,6 +6,14 @@ function Case({ mark, index, disabled, onPlay, playerNames, isWinningMove }) {
       : '';
   const playerName = mark || null;
   const winningClass = isWinningMove ? 'is-winning-move' : '';
+  const character = playerCharacters[playerName];
+  const characterImage = character === 'Bulbasaur'
+    ? 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png'
+    : character === 'Charmander'
+      ? 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png'
+      : character === 'Squirtle'
+        ? 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png'
+        : null;
 
   return (
     <button
@@ -17,18 +25,15 @@ function Case({ mark, index, disabled, onPlay, playerNames, isWinningMove }) {
       onClick={() => onPlay(index)}
     >
       {mark && (
-        <svg className="morpion-face" viewBox="0 0 48 48" aria-hidden="true">
-          <rect className="morpion-face-border" x="4" y="4" width="40" height="40" rx="9" />
-          <circle className="morpion-eye" cx="17" cy="19" r="2" />
-          <circle className="morpion-eye" cx="31" cy="19" r="2" />
-          <path className="morpion-mouth" d="M17 28c4 5 10 5 14 0" />
-        </svg>
+        characterImage
+          ? <img className="morpion-character" src={characterImage} alt={character} />
+          : <span>{character}</span>
       )}
     </button>
   );
 }
 
-export default function Cases({ board, disabled, onPlay, playerNames, winningMoves }) {
+export default function Cases({ board, disabled, onPlay, playerNames, playerCharacters, winningMoves }) {
   return (
     <div className="morpion-board" role="grid" aria-label="Plateau de morpion">
       {board.map((mark, index) => (
@@ -39,6 +44,7 @@ export default function Cases({ board, disabled, onPlay, playerNames, winningMov
           disabled={disabled}
           onPlay={onPlay}
           playerNames={playerNames}
+          playerCharacters={playerCharacters}
           isWinningMove={winningMoves.includes(index)}
         />
       ))}

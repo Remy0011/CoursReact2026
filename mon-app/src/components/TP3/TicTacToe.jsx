@@ -12,6 +12,11 @@ import {
 const STORAGE_KEY = 'morpion-board';
 const ACTIVE_GAME_KEY = 'morpion-active-game';
 const EMPTY_BOARD = Array(9).fill(null);
+const characters = [
+  { name: 'Bulbasaur', image: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png' },
+  { name: 'Charmander', image: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png' },
+  { name: 'Squirtle', image: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png' },
+];
 const winningLines = [
   [0, 1, 2], [3, 4, 5], [6, 7, 8],
   [0, 3, 6], [1, 4, 7], [2, 5, 8],
@@ -72,7 +77,16 @@ function loadActiveGame() {
       && typeof savedGame.first === 'string'
       && typeof savedGame.second === 'string'
     ) {
-      return savedGame;
+      return {
+        first: savedGame.first,
+        second: savedGame.second,
+        firstCharacter: typeof savedGame.firstCharacter === 'string'
+          ? savedGame.firstCharacter
+          : 'Bulbasaur',
+        secondCharacter: typeof savedGame.secondCharacter === 'string'
+          ? savedGame.secondCharacter
+          : 'Charmander',
+      };
     }
   } catch {
     // Ignorer une partie active invalide.
@@ -83,7 +97,12 @@ function loadActiveGame() {
 export default function TicTacToe() {
   const initialActiveGame = loadActiveGame();
   const [board, setBoard] = useState(loadBoard);
-  const [playerNames, setPlayerNames] = useState({ first: '', second: '' });
+  const [playerNames, setPlayerNames] = useState({
+    first: '',
+    second: '',
+    firstCharacter: 'Bulbasaur',
+    secondCharacter: 'Charmander',
+  });
   const [activeNames, setActiveNames] = useState(initialActiveGame);
   const [setupError, setSetupError] = useState('');
   const [gameStarted, setGameStarted] = useState(Boolean(initialActiveGame));
@@ -94,9 +113,25 @@ export default function TicTacToe() {
     first: activeNames?.first || '',
     second: activeNames?.second || '',
   };
+  const playerCharacters = {
+    [names.first]: activeNames?.firstCharacter,
+    [names.second]: activeNames?.secondCharacter,
+  };
   const winningMoves = !winner && !isDraw
     ? getWinningMoves(board, names[nextMark])
     : [];
+  const characterImages = {
+    Bulbasaur: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1.png',
+    Charmander: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/4.png',
+    Squirtle: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/7.png',
+  };
+  const currentPlayerName = winner
+    || (isDraw ? null : names[nextMark]);
+  const currentCharacter = currentPlayerName
+    ? currentPlayerName === names.first
+      ? activeNames?.firstCharacter
+      : activeNames?.secondCharacter
+    : null;
 
   useEffect(() => {
     removeLegacyStorage();
@@ -158,10 +193,19 @@ export default function TicTacToe() {
       return;
     }
 
+    if (playerNames.firstCharacter === playerNames.secondCharacter) {
+      setSetupError('Les deux joueurs doivent choisir des Pokémon différents.');
+      return;
+    }
+
     const activePlayerNames = {
       first: registerPlayer(firstName),
       second: registerPlayer(secondName),
+      firstCharacter: playerNames.firstCharacter,
+      secondCharacter: playerNames.secondCharacter,
     };
+    localStorage.setItem(ACTIVE_GAME_KEY, JSON.stringify(activePlayerNames));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(EMPTY_BOARD));
     setActiveNames(activePlayerNames);
     setBoard(EMPTY_BOARD);
     setGameStarted(true);
@@ -211,6 +255,26 @@ export default function TicTacToe() {
             />
             <small>{getNameStatus('first')}</small>
           </label>
+          <fieldset className="morpion-character-choice">
+            <legend>Personnage du premier joueur</legend>
+            {characters.map((character) => (
+              <label key={character.name} className="morpion-character-option">
+                <input
+                  type="radio"
+                  name="firstCharacter"
+                  value={character.name}
+                  checked={playerNames.firstCharacter === character.name}
+                  disabled={playerNames.secondCharacter === character.name}
+                  onChange={(event) => setPlayerNames((current) => ({
+                    ...current,
+                    firstCharacter: event.target.value,
+                  }))}
+                />
+                <img src={character.image} alt="" />
+                <span>{character.name}</span>
+              </label>
+            ))}
+          </fieldset>
           <label>
             <span>Nom du deuxième joueur</span>
             <input
@@ -222,12 +286,49 @@ export default function TicTacToe() {
             />
             <small>{getNameStatus('second')}</small>
           </label>
+          <fieldset className="morpion-character-choice">
+            <legend>Personnage du deuxième joueur</legend>
+            {characters.map((character) => (
+              <label key={character.name} className="morpion-character-option">
+                <input
+                  type="radio"
+                  name="secondCharacter"
+                  value={character.name}
+                  checked={playerNames.secondCharacter === character.name}
+                  disabled={playerNames.firstCharacter === character.name}
+                  onChange={(event) => setPlayerNames((current) => ({
+                    ...current,
+                    secondCharacter: event.target.value,
+                  }))}
+                />
+                <img src={character.image} alt="" />
+                <span>{character.name}</span>
+              </label>
+            ))}
+          </fieldset>
           {setupError && <p className="morpion-form-error">{setupError}</p>}
           <button type="submit" className="morpion-reset">Commencer</button>
         </form>
       )}
       {gameStarted && (
       <>
+      <div className="morpion-player-banner" aria-live="polite">
+        {currentPlayerName ? (
+          <>
+            <img
+              src={characterImages[currentCharacter]}
+              alt={currentCharacter}
+              className="morpion-player-banner-character"
+            />
+            <div>
+              <span>{winner ? 'Vainqueur' : 'À ton tour'}</span>
+              <strong>{currentPlayerName}</strong>
+            </div>
+          </>
+        ) : (
+          <strong>Match nul</strong>
+        )}
+      </div>
       <StatutMorpion
         winner={winner}
         isDraw={isDraw}
@@ -238,6 +339,7 @@ export default function TicTacToe() {
       <Cases
         board={board}
         playerNames={names}
+        playerCharacters={playerCharacters}
         winningMoves={winningMoves}
         disabled={Boolean(winner) || isDraw}
         onPlay={play}
