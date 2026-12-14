@@ -5,6 +5,11 @@
 .heading-content { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .eyebrow { color: #258b57; font-size: 11px; font-weight: 700; letter-spacing: .15em; }
 .page-heading h1 { margin: 6px 0; font-size: clamp(30px, 5vw, 42px); }
+.app-navigation { display: flex; gap: 8px; margin-bottom: 20px; }
+.app-navigation a { padding: 8px 12px; border: 1px solid #e8ebe5; border-radius: 9px; background: #fff; color: #515a54; text-decoration: none; font-size: 13px; font-weight: 700; }
+.app-navigation a.active { border-color: #49a967; background: #49a967; color: #fff; }
+.morpion-page { display: flex; min-height: 360px; flex-direction: column; align-items: center; }
+.morpion-page .morpion { width: min(300px, 100%); flex-basis: auto; }
 .morpion { width: 190px; flex: 0 0 190px; padding: 9px; border: 1px solid #e8ebe5; border-radius: 15px; background: #fff; box-shadow: 0 8px 25px #2636230a; }
 .morpion-player-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-bottom: 7px; }
 .morpion-player-names label { min-width: 0; }
