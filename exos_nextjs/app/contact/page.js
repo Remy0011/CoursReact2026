@@ -1,3 +1,8 @@
+export const metadata = {
+  title: "Contact | Jeux gratuits",
+  description: "Contacter l'equipe du site Jeux gratuits.",
+};
+
 export default function ContactPage() {
   return (
     <main className="page">

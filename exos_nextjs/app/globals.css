@@ -50,3 +50,85 @@ body {
   text-decoration: underline;
   text-underline-offset: 6px;
 }
+
+.primary-button {
+  display: inline-block;
+  margin-top: 1.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: #2563eb;
+  color: white;
+  text-decoration: none;
+}
+
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.game-card {
+  overflow: hidden;
+  border: 1px solid #e4e4e7;
+  border-radius: 0.75rem;
+  background: var(--background);
+}
+
+.game-thumbnail,
+.detail-thumbnail {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+.game-card-content {
+  padding: 1rem;
+}
+
+.game-card h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.game-card p {
+  min-height: 4.5rem;
+  color: #52525b;
+}
+
+.game-detail {
+  max-width: 720px;
+}
+
+.back-link {
+  display: block;
+  margin-bottom: 1.5rem;
+}
+
+.game-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+  margin: 2rem 0;
+}
+
+.game-facts div {
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background: #f4f4f5;
+}
+
+.game-facts dt {
+  font-weight: bold;
+}
+
+.game-facts dd {
+  margin: 0.25rem 0 0;
+}
+
+.error {
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background: #fee2e2;
+  color: #991b1b;
+}

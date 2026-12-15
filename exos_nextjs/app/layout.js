@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "../components/Header";
@@ -24,7 +25,9 @@ export default function RootLayout({ children }) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full">
-        <Header />
+        <Suspense fallback={<nav className="navigation" aria-label="Navigation principale" />}>
+          <Header />
+        </Suspense>
         {children}
       </body>
     </html>
