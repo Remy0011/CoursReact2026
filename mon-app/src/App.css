@@ -84,6 +84,28 @@
 .status-card, .error-card { color: #686e6c; }
 .error-card { color: #a33f38; }
 
+.todo-page { min-height: 360px; }
+.todo-form { display: grid; gap: 7px; padding: 16px; border: 1px solid #e8ebe5; border-radius: 14px; background: #fff; }
+.todo-form label { color: #737a75; font-size: 12px; font-weight: 800; }
+.todo-form-row { display: flex; gap: 8px; }
+.todo-form input { flex: 1; min-width: 0; padding: 11px 12px; border: 1px solid #dfe5da; border-radius: 9px; background: #f8faf7; }
+.todo-form input:focus { border-color: #49a967; outline: 3px solid #49a96722; }
+.todo-form button, .todo-toolbar button, .todo-footer button { border: 0; border-radius: 9px; background: #49a967; color: #fff; font-weight: 800; cursor: pointer; }
+.todo-form button { padding: 10px 16px; }
+.todo-form button:disabled { opacity: .45; cursor: not-allowed; }
+.todo-toolbar { display: flex; gap: 7px; margin: 12px 0; }
+.todo-toolbar button { padding: 7px 11px; border: 1px solid #e1e6dd; background: #fff; color: #687068; font-size: 12px; }
+.todo-toolbar button.active { border-color: #49a967; background: #49a967; color: #fff; }
+.todo-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.todo-list li { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 9px 10px 9px 14px; border: 1px solid #e8ebe5; border-radius: 11px; background: #fff; }
+.todo-list li label { display: flex; flex: 1; align-items: center; gap: 10px; cursor: pointer; }
+.todo-list li input { width: 18px; height: 18px; accent-color: #49a967; }
+.todo-list li.completed span { color: #929795; text-decoration: line-through; }
+.todo-delete { padding: 7px 9px; border: 0; border-radius: 8px; background: #fff0ef; color: #b33d37; font-size: 12px; font-weight: 800; cursor: pointer; }
+.todo-empty { padding: 24px; border: 1px dashed #dfe5da; border-radius: 12px; color: #737a75; text-align: center; }
+.todo-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; color: #737a75; font-size: 13px; }
+.todo-footer button { padding: 8px 10px; background: #edf4ee; color: #258b57; font-size: 12px; }
+
 @media (max-width: 600px) {
   .page-shell { width: min(100% - 24px, 480px); padding-top: 28px; }
   .heading-content { align-items: flex-start; flex-direction: column; gap: 10px; }
@@ -92,4 +114,7 @@
   .pokemon-image { width: 62px; height: 62px; }
   .pokemon-summary { flex: 1; min-width: 90px; }
   .pokemon-details { order: 3; flex-basis: 100%; padding-left: 4px; }
+  .todo-form-row { flex-direction: column; }
+  .todo-toolbar { flex-wrap: wrap; }
+  .todo-footer { align-items: flex-start; flex-direction: column; }
 }
